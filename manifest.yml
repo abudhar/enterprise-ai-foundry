@@ -1,0 +1,17 @@
+---
+applications:
+  - name: enterprise-ai-foundry
+    memory: 1G
+    instances: 1
+    path: foundry-app/target/foundry-app-1.0.0.jar
+    buildpacks:
+      - sap_java_buildpack_jakarta
+    env:
+      TARGET_RUNTIME: tomcat
+      JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 21.+ } }'
+    services:
+      - foundry-xsuaa
+      - foundry-destination
+      - foundry-connectivity
+    health-check-type: http
+    health-check-http-endpoint: /actuator/health

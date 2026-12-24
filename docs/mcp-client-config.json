@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "enterprise-ai-foundry": {
+      "command": "java",
+      "args": [
+        "-cp",
+        "foundry-core/target/classes:foundry-mcp/target/classes:/path/to/jackson-jars/*",
+        "com.abudhar.foundry.mcp.FoundryMcpStdioMain"
+      ]
+    }
+  }
+}

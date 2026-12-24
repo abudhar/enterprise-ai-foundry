@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise AI Foundry — MCP &amp; Spec-Driven Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafaf7; --card: #ffffff; --subtle: #f1f0ea; --ink: #14171a; --muted: #586069;
+      --accent: #0e5a5a; --accent-soft: #e4efef; --line: rgba(20,23,26,.12);
+      --danger: #b42318; --danger-bg: #fef3f2; --warn: #b54708; --warn-bg: #fffaeb; --ok: #067647; --ok-bg: #ecfdf3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Inter", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 72px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+    .eyebrow { margin: 0 0 6px; font-family: "JetBrains Mono", monospace; font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 0; font-family: "Newsreader", serif; font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 500; letter-spacing: -.02em; }
+    .sub { margin: 8px 0 0; color: var(--muted); max-width: 68ch; font-size: 14.5px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button, .btn {
+      font: inherit; font-size: 13.5px; font-weight: 500; padding: 9px 15px; border-radius: 6px;
+      border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none;
+    }
+    button:hover, .btn:hover { background: var(--subtle); }
+    .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .primary:hover { background: #094444; }
+    .grid-top { display: grid; grid-template-columns: 1.35fr .65fr; gap: 16px; margin: 22px 0; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+    .panel h2 { margin: 0 0 12px; font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+    input[type=text], textarea, select {
+      width: 100%; font: inherit; font-size: 14px; padding: 9px 11px; border: 1px solid var(--line);
+      border-radius: 6px; background: var(--bg); color: var(--ink);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; font-size: 13.5px; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+    .step { padding: 7px 12px; border-radius: 6px; background: var(--card); border: 1px solid var(--line); font-size: 12.5px; font-weight: 500; }
+    .step b { color: var(--accent); font-family: "JetBrains Mono", monospace; font-size: 11px; display: block; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .tab { border: 0; background: transparent; color: var(--muted); padding: 7px 12px; border-radius: 6px; }
+    .tab.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .out { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; min-height: 280px; }
+    pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: "JetBrains Mono", monospace; font-size: 12.2px; line-height: 1.55; }
+    .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .vcard { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--bg); }
+    .badge { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+    .APPROVE, .APPROVED, .LOW { background: var(--ok-bg); color: var(--ok); }
+    .APPROVE_WITH_CHANGES, .APPROVED_WITH_GUARDRAILS, .MEDIUM { background: var(--warn-bg); color: var(--warn); }
+    .BLOCK, .NEEDS_REWORK, .HIGH { background: var(--danger-bg); color: var(--danger); }
+    .presets { display: grid; gap: 8px; }
+    .preset-btn { text-align: left; width: 100%; }
+    .preset-btn small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+    .kpi { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+    .kpi div { background: var(--subtle); padding: 8px 12px; border-radius: 6px; font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    @media (max-width: 860px) { .grid-top, .fields, .cards2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">MCP Server &middot; Spec-Driven AI &middot; SAP BTP &middot; Oracle Unifier &middot; Camunda BPMN 2.0</p>
+      <h1>Enterprise AI Foundry</h1>
+      <p class="sub">One control plane to validate guardrails, run a 4-persona AI Architecture Council, compile Camunda BPMN 2.0 XML, generate Oracle Unifier &amp; SAP BTP OData v4 contracts, and invoke real MCP JSON-RPC 2.0 tools.</p>
+    </div>
+    <div class="row">
+      <a class="btn" href="/swagger-ui.html" target="_blank" rel="noopener">Swagger UI</a>
+      <button class="primary" id="zipBtn" type="button" disabled>Download Artifact Pack (.zip)</button>
+    </div>
+  </header>
+
+  <section class="grid-top">
+    <div class="panel">
+      <h2>Blueprint Input</h2>
+      <div class="fields">
+        <input id="title" type="text" placeholder="Blueprint Title">
+        <input id="domain" type="text" placeholder="Domain (e.g. FinanceOperations)">
+      </div>
+      <textarea id="requirement" placeholder="Describe your enterprise workflow requirement..."></textarea>
+      <div class="checks">
+        <label><input type="checkbox" class="target" value="SAP_BTP" checked> SAP BTP (OData v4 / XSUAA)</label>
+        <label><input type="checkbox" class="target" value="ORACLE_UNIFIER" checked> Oracle Unifier BP</label>
+        <label><input type="checkbox" class="target" value="CAMUNDA_BPMN" checked> Camunda BPMN 2.0</label>
+        <label><input type="checkbox" class="target" value="KAFKA_OUTBOX" checked> Kafka Outbox</label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="hitl" checked> Human Approval Gate</label>
+        <label><input type="checkbox" id="idem" checked> Idempotency-Key</label>
+      </div>
+      <div class="row">
+        <button class="primary" id="runBtn" type="button">Run Spec-Driven Pipeline</button>
+        <div class="kpi" id="kpis"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Enterprise Presets</h2>
+      <div class="presets" id="presets"></div>
+    </div>
+  </section>
+
+  <div class="pipeline" id="pipeline"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="council">AI Architecture Council</button>
+    <button class="tab" data-tab="sdd">SDD Specs</button>
+    <button class="tab" data-tab="bpmn">BPMN 2.0 XML</button>
+    <button class="tab" data-tab="unifier">Oracle Unifier BP</button>
+    <button class="tab" data-tab="btp">SAP BTP / OData v4</button>
+    <button class="tab" data-tab="guardrails">Guardrails</button>
+    <button class="tab" data-tab="mcp">Live MCP Playground</button>
+  </div>
+
+  <div class="out" id="out"><p style="color:var(--muted);margin:0;">Choose a preset or enter a requirement and click <b>Run Spec-Driven Pipeline</b>.</p></div>
+</div>
+
+<script>
+  let data = null;
+  let activeTab = "council";
+
+  fetch("/api/v1/foundry/presets").then(r => r.json()).then(list => {
+    const box = document.getElementById("presets");
+    list.forEach((p, idx) => {
+      const b = document.createElement("button");
+      b.className = "preset-btn";
+      b.innerHTML = `${esc(p.label)}<small>${esc(p.summary)}</small>`;
+      b.onclick = () => loadPreset(p.request);
+      box.appendChild(b);
+      if (idx === 0) loadPreset(p.request);
+    });
+  });
+
+  function loadPreset(req) {
+    document.getElementById("title").value = req.title;
+    document.getElementById("domain").value = req.domain;
+    document.getElementById("requirement").value = req.requirement;
+    document.getElementById("hitl").checked = req.requireHumanApproval;
+    document.getElementById("idem").checked = req.requireIdempotency;
+    document.querySelectorAll(".target").forEach(cb => cb.checked = req.targets.includes(cb.value));
+    runPipeline();
+  }
+
+  function currentReq() {
+    return {
+      title: document.getElementById("title").value,
+      domain: document.getElementById("domain").value,
+      requirement: document.getElementById("requirement").value,
+      targets: [...document.querySelectorAll(".target:checked")].map(c => c.value),
+      requireHumanApproval: document.getElementById("hitl").checked,
+      requireIdempotency: document.getElementById("idem").checked
+    };
+  }
+
+  document.getElementById("runBtn").onclick = runPipeline;
+
+  async function runPipeline() {
+    const res = await fetch("/api/v1/foundry/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(currentReq())
+    });
+    data = await res.json();
+    document.getElementById("zipBtn").disabled = false;
+    document.getElementById("kpis").innerHTML = `
+      <div>Decision: <b>${esc(data.council.decision)}</b></div>
+      <div>Risk: <b>${data.council.averageRiskScore}/100</b></div>
+      <div>Readiness: <b>${data.guardrails.readinessScore}/100</b></div>
+    `;
+    document.getElementById("pipeline").innerHTML = data.steps.map(s =>
+      `<div class="step"><b>${esc(s.owner)} &middot; ${esc(s.kind)}</b>${esc(s.name)}</div>`
+    ).join("");
+    renderTab();
+  }
+
+  document.getElementById("zipBtn").onclick = async () => {
+    const res = await fetch("/api/v1/foundry/bundle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(currentReq())
+    });
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "enterprise-ai-foundry-pack.zip";
+    a.click();
+  };
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.onclick = () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
+      renderTab();
+    };
+  });
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderTab() {
+    const out = document.getElementById("out");
+    if (activeTab === "mcp") {
+      out.innerHTML = `
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">Send real JSON-RPC 2.0 requests to <code>POST /mcp</code> (the exact same engine also runs over stdio for Claude Desktop / Cursor / Antigravity).</p>
+        <div class="row" style="margin-bottom:10px;">
+          <button onclick='callMcp("initialize")'>initialize</button>
+          <button onclick='callMcp("tools/list")'>tools/list</button>
+          <button onclick='callMcp("resources/list")'>resources/list</button>
+          <button onclick='callMcp("prompts/list")'>prompts/list</button>
+          <button class="primary" onclick='callMcpTool("compile_bpmn_workflow")'>tools/call: compile_bpmn_workflow</button>
+        </div>
+        <pre id="mcpResp" style="background:var(--subtle);padding:14px;border-radius:8px;min-height:180px;">Click any MCP method above to inspect the live JSON-RPC 2.0 response.</pre>
+      `;
+      return;
+    }
+    if (!data) return;
+    if (activeTab === "council") {
+      out.innerHTML = `
+        <div class="cards2" style="margin-bottom:16px;">
+          ${data.council.verdicts.map(v => `
+            <div class="vcard">
+              <span class="badge ${v.stance}">${v.stance}</span>
+              <span style="float:right;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--muted);">Risk ${v.riskScore}</span>
+              <h3 style="margin:8px 0 2px;font-size:15px;">${esc(v.persona)}</h3>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${esc(v.focus)}</div>
+              <p style="margin:0 0 8px;font-size:13.5px;">${esc(v.critique)}</p>
+              <p style="margin:0;font-size:13px;color:var(--accent);"><b>Action:</b> ${esc(v.recommendation)}</p>
+            </div>
+          `).join("")}
+        </div>
+        <pre style="background:var(--subtle);padding:14px;border-radius:8px;">${esc(data.council.adrMarkdown)}</pre>
+      `;
+    } else if (activeTab === "sdd") {
+      out.innerHTML = `<pre>${esc(data.sddMarkdown)}\n\n${esc(data.claudeAgentPromptPack)}</pre>`;
+    } else if (activeTab === "bpmn") {
+      out.innerHTML = `<pre>${esc(data.bpmnXml)}</pre>`;
+    } else if (activeTab === "unifier") {
+      out.innerHTML = `<pre>${esc(JSON.stringify(data.unifierContract, null, 2))}</pre>`;
+    } else if (activeTab === "btp") {
+      out.innerHTML = `<pre>${esc(JSON.stringify(data.sapBtpContract, null, 2))}</pre>`;
+    } else if (activeTab === "guardrails") {
+      const fs = data.guardrails.findings;
+      out.innerHTML = fs.length
+        ? fs.map(f => `<div class="vcard" style="margin-bottom:10px;"><span class="badge ${f.severity}">${f.severity}</span> <b>${esc(f.ruleId)} (${esc(f.category)})</b><p style="margin:6px 0;">${esc(f.message)}</p><small style="color:var(--accent);"><b>Fix:</b> ${esc(f.recommendation)}</small></div>`).join("")
+        : `<p style="color:var(--ok);font-weight:600;">All guardrail checks passed — zero prompt injection, PII, secret, or reliability issues detected (100/100).</p>`;
+    }
+  }
+
+  async function callMcp(method) {
+    const res = await fetch("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method })
+    });
+    document.getElementById("mcpResp").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+
+  async function callMcpTool(name) {
+    const res = await fetch("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: 2, method: "tools/call",
+        params: { name, arguments: currentReq() }
+      })
+    });
+    document.getElementById("mcpResp").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+</script>
+</body>
+</html>

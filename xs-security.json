@@ -1,0 +1,13 @@
+{
+  "xsappname": "enterprise-ai-foundry",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    { "name": "$XSAPPNAME.Architect", "description": "Run SDD specs, AI Council reviews, and export blueprints" },
+    { "name": "$XSAPPNAME.McpClient", "description": "Invoke MCP JSON-RPC 2.0 tools, resources, and prompts" },
+    { "name": "$XSAPPNAME.Admin", "description": "Inspect outbox events, audit logs, and dead letters" }
+  ],
+  "role-templates": [
+    { "name": "FoundryArchitect", "scope-references": ["$XSAPPNAME.Architect", "$XSAPPNAME.McpClient"] },
+    { "name": "FoundryAdmin", "scope-references": ["$XSAPPNAME.Architect", "$XSAPPNAME.McpClient", "$XSAPPNAME.Admin"] }
+  ]
+}
